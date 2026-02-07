@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Clock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.5s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(76, 201, 240, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8c1ec;
+            margin-bottom: 20px;
+        }
+        
+        .main-clock-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .clock-display {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .clock-mode {
+            display: none;
+        }
+        
+        .clock-mode.active {
+            display: block;
+        }
+        
+        #analog-clock {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        
+        .clock-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+        }
+        
+        .hour-hand {
+            width: 6px;
+            height: 30%;
+            background: #f72585;
+            transform: translateX(-50%);
+        }
+        
+        .minute-hand {
+            width: 4px;
+            height: 40%;
+            background: #4cc9f0;
+            transform: translateX(-50%);
+        }
+        
+        .second-hand {
+            width: 2px;
+            height: 45%;
+            background: #f9c74f;
+            transform: translateX(-50%);
+        }
+        
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background: #fff;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        
+        .clock-numbers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .number {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 30px;
+        }
+        
+        #digital-clock {
+            font-size: 5rem;
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+        }
+        
+        .date-display {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #b8c1ec;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn.active {
+            background: linear-gradient(to right, #4361ee, #4cc9f0);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .theme-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .theme-btn.active {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        #theme1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        #theme2 { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+        #theme3 { background: linear-gradient(135deg, #3a1c71 0%, #d76d77 50%, #ffaf7b 100%); }
+        #theme4 { background: linear-gradient(135deg, #141e30 0%, #243b55 100%); }
+        #theme5 { background: linear-gradient(135deg, #000000 0%, #434343 100%); }
+        
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+        
+        .footer a {
+            color: #4cc9f0;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            #digital-clock {
+                font-size: 3.5rem;
+            }
+            
+            .clock-display {
+                padding: 30px 20px;
+            }
+            
+            #analog-clock {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 80%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            #digital-clock {
+                font-size: 2.5rem;
+            }
+            
+            .clock-display {
+                padding: 20px 15px;
+            }
+            
+            #analog-clock {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .number {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="far fa-clock"></i> Modern Clock</h1>
+            <p class="subtitle">A sleek, responsive clock with multiple display modes and themes</p>
+        </header>
+        
+        <main class="main-clock-container">
+            <div class="clock-display">
+                <!-- Analog Clock -->
+                <div id="analog-clock" class="clock-mode active">
+                    <div class="clock-face"></div>
+                    <div class="clock-numbers">
+                        <!-- Numbers will be generated by JavaScript -->
+                    </div>
+                    <div class="hand hour-hand" id="hour-hand"></div>
+                    <div class="hand minute-hand" id="minute-hand"></div>
+                    <div class="hand second-hand" id="second-hand"></div>
+                    <div class="center-circle"></div>
+                </div>
+                
+                <!-- Digital Clock -->
+                <div id="digital-clock" class="clock-mode">
+                    <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+                    <span id="ampm">AM</span>
+                </div>
+                
+                <!-- Date Display -->
+                <div class="date-display">
+                    <span id="date-text">Monday, January 1, 2023</span>
+                </div>
+            </div>
+            
+            <!-- Clock Controls -->
+            <div class="controls">
+                <button class="btn active" id="analog-btn">
+                    <i class="far fa-clock"></i> Analog Clock
+                </button>
+                <button class="btn" id="digital-btn">
+                    <i class="far fa-digital-tachograph"></i> Digital Clock
+                </button>
+                <button class="btn" id="toggle-seconds">
+                    <i class="far fa-eye"></i> Show Seconds
+                </button>
+                <button class="btn" id="fullscreen-btn">
+                    <i class="fas fa-expand"></i> Fullscreen
+                </button>
+            </div>
+            
+            <!-- Theme Selector -->
+            <div class="theme-selector">
+                <div class="theme-btn active" id="theme1" title="Midnight Blue"></div>
+                <div class="theme-btn" id="theme2" title="Deep Ocean"></div>
+                <div class="theme-btn" id="theme3" title="Sunset Purple"></div>
+                <div class="theme-btn" id="theme4" title="Dark Slate"></div>
+                <div class="theme-btn" id="theme5" title="Charcoal"></div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p>Modern Clock Web App | Built with HTML, CSS & JavaScript | <a href="https://github.com" target="_blank">View Source</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const analogClock = document.getElementById('analog-clock');
+        const digitalClock = document.getElementById('digital-clock');
+        const hourHand = document.getElementById('hour-hand');
+        const minuteHand = document.getElementById('minute-hand');
+        const secondHand = document.getElementById('second-hand');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const secondsElement = document.getElementById('seconds');
+        const ampmElement = document.getElementById('ampm');
+        const dateText = document.getElementById('date-text');
+        
+        // Control buttons
+        const analogBtn = document.getElementById('analog-btn');
+        const digitalBtn = document.getElementById('digital-btn');
+        const toggleSecondsBtn = document.getElementById('toggle-seconds');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        
+        // Theme buttons
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        
+        // State variables
+        let showSeconds = true;
+        let isAnalogMode = true;
+        let currentTheme = 'theme1';
+        
+        // Initialize clock numbers for analog clock
+        function initializeAnalogClock() {
+            const clockNumbers = document.querySelector('.clock-numbers');
+            clockNumbers.innerHTML = '';
+            
+            for (let i = 1; i <= 12; i++) {
+                const number = document.createElement('div');
+                number.className = 'number';
+                
+                // Calculate position for each number
+                const angle = (i * 30) * (Math.PI / 180);
+                const radius = 120;
+                const x = Math.sin(angle) * radius;
+                const y = -Math.cos(angle) * radius;
+                
+                number.style.left = `calc(50% + ${x}px - 15px)`;
+                number.style.top = `calc(50% + ${y}px - 15px)`;
+                number.textContent = i;
+                
+                clockNumbers.appendChild(number);
+            }
+        }
+        
+        // Update analog clock
+        function updateAnalogClock() {
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+            
+            // Calculate angles for clock hands
+            const secondAngle = seconds * 6 + milliseconds * 0.006;
+            const minuteAngle = minutes * 6 + seconds * 0.1;
+            const hourAngle = hours * 30 + minutes * 0.5;
+            
+            // Apply rotation to clock hands
+            secondHand.style.transform = `translateX(-50%) rotate(${secondAngle}deg)`;
+            minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
+            hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
+        }
+        
+        // Update digital clock
+        function updateDigitalClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            // Convert to 12-hour format
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            
+            // Add leading zeros
+            const hoursStr = hours.toString().padStart(2, '0');
+            const minutesStr = minutes.toString().padStart(2, '0');
+            const secondsStr = seconds.toString().padStart(2, '0');
+            
+            // Update digital clock display
+            hoursElement.textContent = hoursStr;
+            minutesElement.textContent = minutesStr;
+            secondsElement.textContent = showSeconds ? secondsStr : '';
+            ampmElement.textContent = ampm;
+            
+            // Update date display
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateText.textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Toggle between analog and digital clock
+        function toggleClockMode() {
+            isAnalogMode = !isAnalogMode;
+            
+            if (isAnalogMode) {
+                analogClock.classList.add('active');
+                digitalClock.classList.remove('active');
+                analogBtn.classList.add('active');
+                digitalBtn.classList.remove('active');
+            } else {
+                analogClock.classList.remove('active');
+                digitalClock.classList.add('active');
+                analogBtn.classList.remove('active');
+                digitalBtn.classList.add('active');
+            }
+        }
+        
+        // Toggle seconds display
+        function toggleSecondsDisplay() {
+            showSeconds = !showSeconds;
+            
+            if (showSeconds) {
+                toggleSecondsBtn.innerHTML = '<i class="far fa-eye-slash"></i> Hide Seconds';
+                toggleSecondsBtn.classList.add('active');
+            } else {
+                toggleSecondsBtn.innerHTML = '<i class="far fa-eye"></i> Show Seconds';
+                toggleSecondsBtn.classList.remove('active');
+            }
+            
+            // Update digital clock display
+            updateDigitalClock();
+        }
+        
+        // Toggle fullscreen mode
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i> Exit Fullscreen';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i> Fullscreen';
+                }
+            }
+        }
+        
+        // Change theme
+        function changeTheme(themeId) {
+            // Update body background based on selected theme
+            const body = document.body;
+            
+            // Remove previous theme class
+            body.classList.remove(`theme-${currentTheme}`);
+            
+            // Set new theme
+            currentTheme = themeId;
+            body.classList.add(`theme-${currentTheme}`);
+            
+            // Update active theme button
+            themeButtons.forEach(btn => {
+                if (btn.id === themeId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Apply gradient based on theme
+            switch(themeId) {
+                case 'theme1':
+                    body.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)';
+                    break;
+                case 'theme2':
+                    body.style.background = 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)';
+                    break;
+                case 'theme3':
+                    body.style.background = 'linear-gradient(135deg, #3a1c71 0%, #d76d77 50%, #ffaf7b 100%)';
+                    break;
+                case 'theme4':
+                    body.style.background = 'linear-gradient(135deg, #141e30 0%, #243b55 100%)';
+                    break;
+                case 'theme5':
+                    body.style.background = 'linear-gradient(135deg, #000000 0%, #434343 100%)';
+                    break;
+            }
+        }
+        
+        // Update clock every 50ms for smooth analog movement
+        function updateClock() {
+            updateAnalogClock();
+            updateDigitalClock();
+        }
+        
+        // Initialize the app
+        function init() {
+            // Set up analog clock
+            initializeAnalogClock();
+            
+            // Set up event listeners
+            analogBtn.addEventListener('click', () => {
+                if (!isAnalogMode) toggleClockMode();
+            });
+            
+            digitalBtn.addEventListener('click', () => {
+                if (isAnalogMode) toggleClockMode();
+            });
+            
+            toggleSecondsBtn.addEventListener('click', toggleSecondsDisplay);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            
+            themeButtons.forEach(btn => {
+                btn.addEventListener('click', () => changeTheme(btn.id));
+            });
+            
+            // Initial clock update
+            updateClock();
+            
+            // Update clock regularly
+            setInterval(updateClock, 50);
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Spacebar toggles clock mode
+                if (e.code === 'Space') {
+                    toggleClockMode();
+                    e.preventDefault();
+                }
+                
+                // 'S' toggles seconds display
+                if (e.code === 'KeyS') {
+                    toggleSecondsDisplay();
+                }
+                
+                // 'F' toggles fullscreen
+                if (e.code === 'KeyF') {
+                    toggleFullscreen();
+                }
+                
+                // Number keys 1-5 change themes
+                if (e.code >= 'Digit1' && e.code <= 'Digit5') {
+                    const themeIndex = parseInt(e.code.charAt(5)) - 1;
+                    changeTheme(themeButtons[themeIndex].id);
+                }
+            });
+        }
+        
+        // Start the app when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
